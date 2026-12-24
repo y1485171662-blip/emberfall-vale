@@ -36,3 +36,5 @@ All art is painted on canvas each frame; no network requests, no assets.
 - `main.ts` — hand-in program; copies `game/` and `screenshots/`, writes the dossier
 - `vendor/makefun-game.ts` — the kit library, unchanged
 - `screenshots/` — real renders of the game (`?shot=1..4` poses)
+- `screenshots-b64/` — base64 of the same JPEGs; `main.ts` decodes these
+  over `screenshots/` at hand-in so the dossier renders match this build

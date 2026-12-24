@@ -4,13 +4,16 @@
 // module, canvas-painted, no network requests and no external assets).
 // This program copies game/ and the real JPEG screenshots in screenshots/
 // into the output directory and writes dossier.json there with the vendored
-// make.fun library, which is the summary the judge reads.
+// make.fun library, which is the summary the judge reads. The repository
+// also carries screenshots-b64/*.jpg.b64 (base64 of the same JPEGs, the
+// text-only push path); when present those decode over screenshots/ so the
+// handed-in renders always match the shipped game build.
 //
 // Local run, standing in for the grader's /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // Play it locally with `node serve.ts`, then open http://localhost:8080.
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -23,6 +26,13 @@ cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+}
+if (existsSync(join(here, 'screenshots-b64'))) {
+  for (const name of readdirSync(join(here, 'screenshots-b64')).sort()) {
+    if (!name.endsWith('.jpg.b64')) continue;
+    const b64 = readFileSync(join(here, 'screenshots-b64', name), 'utf8');
+    writeFileSync(join(out, 'screenshots', name.slice(0, -4)), Buffer.from(b64, 'base64'));
+  }
 }
 
 // Caps from the scorer's gate: at most 4 screenshots of 256 KiB each, and
